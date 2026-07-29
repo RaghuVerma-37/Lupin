@@ -1,0 +1,165 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Lupin — "Calibration Lab" design tokens
+   The page is styled as precision instrumentation: hairline rules, tick
+   marks, and readouts. Every token below is referenced by name in the
+   components; avoid inlining raw hex values in JSX.
+   ========================================================================== */
+
+@theme {
+  /* Surfaces — near-black, cool-neutral. Each step is deliberately small.
+     Named `canvas` rather than `base` so it doesn't shadow Tailwind's
+     built-in `text-base` font-size utility. */
+  --color-canvas: #08090a;
+  --color-surface: #101215;
+  --color-elevated: #16191d;
+
+  /* Hairlines. `line` is the default rule; `line-strong` marks active state. */
+  --color-line: #1e2226;
+  --color-line-strong: #2f353b;
+
+  /* Signal teal — the primary accent. Reserved for live/active meaning. */
+  --color-signal: #4fd1c5;
+  --color-signal-dim: #2f7d76;
+
+  /* Amber — secondary. Used sparingly, for the single "attention" moment. */
+  --color-amber: #ffb454;
+
+  /* Text ramp */
+  --color-ink: #f2f4f5;
+  --color-muted: #8b9296;
+  --color-faint: #5a6165;
+
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Display sizes sit above Tailwind's default scale. */
+  --text-display: clamp(2.75rem, 7vw, 5.5rem);
+  /* Just loose enough to clear the measurement bracket in the hero. */
+  --text-display--line-height: 1.03;
+  --text-display--letter-spacing: -0.035em;
+
+  --text-headline: clamp(2rem, 4.2vw, 3.25rem);
+  --text-headline--line-height: 1.04;
+  --text-headline--letter-spacing: -0.028em;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Sticky navbar is 4rem; keep anchored sections clear of it. */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-muted font-sans antialiased;
+    font-synthesis-weight: none;
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-canvas);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Anchored sections clear the sticky navbar without extra markup. */
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-canvas);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+    border: 2px solid var(--color-canvas);
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-signal-dim);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Motif utilities — the "instrument" vocabulary
+   -------------------------------------------------------------------------- */
+
+@utility tick-rail {
+  /* A horizontal ruler of measurement ticks. Used to separate sections. */
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-line-strong) 0 1px,
+    transparent 1px 8px
+  );
+}
+
+@utility grid-field {
+  /* Faint graph-paper field. Sits behind hero and CTA. */
+  background-image:
+    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@utility glass {
+  background-color: color-mix(in oklab, var(--color-surface) 70%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+/* --------------------------------------------------------------------------
+   Motion
+   -------------------------------------------------------------------------- */
+
+@keyframes sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pulse-node {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
